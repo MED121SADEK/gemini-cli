@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TOW AI Stack Blueprint</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0e0f;
+  --surface: #141516;
+  --surface2: #1c1d1f;
+  --border: rgba(255,255,255,0.07);
+  --amber: #e8a020;
+  --amber-dim: rgba(232,160,32,0.12);
+  --teal: #1db887;
+  --teal-dim: rgba(29,184,135,0.1);
+  --coral: #e05c3a;
+  --coral-dim: rgba(224,92,58,0.1);
+  --blue: #4a8fff;
+  --blue-dim: rgba(74,143,255,0.1);
+  --purple: #8b6fff;
+  --purple-dim: rgba(139,111,255,0.1);
+  --text: #f0ede8;
+  --muted: rgba(240,237,232,0.45);
+  --faint: rgba(240,237,232,0.15);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Mono', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* Grid background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(232,160,32,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(232,160,32,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.wrap { position: relative; z-index: 1; max-width: 1000px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+/* HEADER */
+header { margin-bottom: 3rem; }
+.header-top { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 1rem; margin-bottom: 0.75rem; }
+.logo-area { display: flex; align-items: center; gap: 10px; }
+.logo-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 12px var(--amber); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+.brand { font-size: 11px; color: var(--amber); letter-spacing: 0.15em; }
+.version-badge { font-size: 10px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 20px; color: var(--muted); letter-spacing: 0.08em; }
+
+h1 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+h1 em { color: var(--amber); font-style: italic; font-weight: 300; }
+.subtitle { font-size: 12px; color: var(--muted); max-width: 520px; line-height: 1.7; }
+
+/* STAT BAR */
+.stat-bar { display: flex; gap: 0; margin: 2rem 0; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.stat { flex: 1; padding: 0.75rem 1rem; border-right: 1px solid var(--border); }
+.stat:last-child { border-right: none; }
+.stat-val { font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+.stat-lbl { font-size: 10px; color: var(--muted); letter-spacing: 0.08em; }
+.c-amber { color: var(--amber); }
+.c-teal { color: var(--teal); }
+.c-blue { color: var(--blue); }
+.c-coral { color: var(--coral); }
+
+/* SECTION HEADERS */
+.sec-label {
+  font-size: 10px;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sec-label::after { content:''; flex:1; height:1px; background: var(--border); }
+
+/* STACK LAYERS */
+.stack { display: flex; flex-direction: column; gap: 2px; margin-bottom: 3rem; }
+
+.layer {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.1s;
+  background: var(--surface);
+}
+.layer:hover { border-color: rgba(255,255,255,0.15); transform: translateX(2px); }
+.layer.active { border-color: var(--layer-color); }
+
+.layer-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0.9rem 1.1rem;
+  position: relative;
+}
+.layer-num { font-size: 10px; color: var(--muted); min-width: 20px; }
+.layer-icon {
+  width: 32px; height: 32px;
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  background: var(--layer-bg);
+  flex-shrink: 0;
+}
+.layer-title { font-size: 13px; font-weight: 700; flex: 1; }
+.layer-desc { font-size: 11px; color: var(--muted); flex: 2; }
+.layer-tag {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: var(--layer-bg);
+  color: var(--layer-color);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.chevron { color: var(--muted); transition: transform 0.2s; font-size: 10px; margin-left: 8px; }
+.layer.active .chevron { transform: rotate(180deg); }
+
+.layer-body {
+  display: none;
+  padding: 0 1.1rem 1.1rem;
+  border-top: 1px solid var(--border);
+  animation: fadeIn 0.15s ease;
+}
+@keyframes fadeIn { from{opacity:0;transform:translateY(-4px)} to{opacity:1;transform:translateY(0)} }
+.layer.active .layer-body { display: block; }
+
+.tools-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin: 1rem 0; }
+.tool-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+}
+.tool-name { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+.tool-type { font-size: 10px; color: var(--muted); margin-bottom: 4px; }
+.tool-cost {
+  display: inline-block;
+  font-size: 9px;
+  padding: 1px 6px;
+  border-radius: 10px;
+  letter-spacing: 0.06em;
+}
+.cost-free { background: rgba(29,184,135,0.15); color: var(--teal); }
+.cost-paid { background: rgba(232,160,32,0.15); color: var(--amber); }
+.cost-freemium { background: rgba(74,143,255,0.15); color: var(--blue); }
+
+.layer-note {
+  margin-top: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border-left: 2px solid var(--layer-color);
+  background: var(--layer-bg);
+  border-radius: 0 6px 6px 0;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.layer-note strong { color: var(--text); }
+
+/* FLOW DIAGRAM */
+.flow-section { margin-bottom: 3rem; }
+.flow-diagram {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem;
+  overflow-x: auto;
+}
+.flow-row { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; flex-wrap: nowrap; }
+.flow-box {
+  padding: 5px 12px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  border: 1px solid;
+}
+.flow-arrow { color: var(--muted); font-size: 12px; flex-shrink: 0; }
+.flow-label { font-size: 9px; color: var(--muted); letter-spacing: 0.06em; min-width: 60px; }
+
+/* COST TABLE */
+.cost-section { margin-bottom: 3rem; }
+.cost-table { width: 100%; border-collapse: collapse; }
+.cost-table th { text-align: left; font-size: 10px; letter-spacing: 0.1em; color: var(--muted); padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); }
+.cost-table td { font-size: 12px; padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+.cost-table tr:last-child td { border-bottom: none; }
+.cost-table tr:hover td { background: var(--surface2); }
+
+/* AFRICA CALLOUT */
+.africa-box {
+  background: linear-gradient(135deg, rgba(232,160,32,0.06), rgba(29,184,135,0.06));
+  border: 1px solid rgba(232,160,32,0.25);
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin-bottom: 3rem;
+  position: relative;
+  overflow: hidden;
+}
+.africa-box::before {
+  content: 'AFRICA EDGE';
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+  color: var(--amber);
+  opacity: 0.6;
+}
+.africa-title {
+  font-family: 'Fraunces', serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+  color: var(--amber);
+}
+.africa-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+.africa-item { }
+.africa-item-title { font-size: 11px; font-weight: 700; color: var(--teal); margin-bottom: 4px; }
+.africa-item-body { font-size: 11px; color: var(--muted); line-height: 1.6; }
+
+/* FOOTER */
+.footer { display: flex; justify-content: space-between; align-items: center; padding-top: 1.5rem; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 1rem; }
+.footer-brand { font-size: 11px; color: var(--muted); }
+.footer-brand span { color: var(--amber); }
+.copy-btn {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  padding: 6px 16px;
+  background: var(--amber-dim);
+  border: 1px solid rgba(232,160,32,0.3);
+  color: var(--amber);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.copy-btn:hover { background: rgba(232,160,32,0.22); }
+
+/* Data flow animation */
+@keyframes flowRight { from{opacity:0;transform:translateX(-6px)} to{opacity:1;transform:translateX(0)} }
+.flow-anim { animation: flowRight 0.4s ease both; }
+
+/* Responsive */
+@media(max-width:600px) {
+  .stat-bar { flex-direction: column; }
+  .stat { border-right: none; border-bottom: 1px solid var(--border); }
+  .stat:last-child { border-bottom: none; }
+  .layer-desc { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-top">
+      <div class="logo-area">
+        <div class="logo-dot"></div>
+        <span class="brand">THE ONE WAY COMMUNITY</span>
+      </div>
+      <span class="version-badge">STACK v1.0 · APR 2026</span>
+    </div>
+    <h1>Provider-Agnostic<br><em>AI Stack Blueprint</em></h1>
+    <p class="subtitle">A multi-cloud, open-source-first architecture for bootstrapped African AI ventures. Never locked in. Always composable.</p>
+  </header>
+
+  <!-- STAT BAR -->
+  <div class="stat-bar">
+    <div class="stat"><div class="stat-val c-teal">$0</div><div class="stat-lbl">MINIMUM START</div></div>
+    <div class="stat"><div class="stat-val c-amber">7</div><div class="stat-lbl">STACK LAYERS</div></div>
+    <div class="stat"><div class="stat-val c-blue">3</div><div class="stat-lbl">CLOUD PROVIDERS</div></div>
+    <div class="stat"><div class="stat-val c-coral">100%</div><div class="stat-lbl">SWAP-READY</div></div>
+  </div>
+
+  <!-- STACK -->
+  <div class="sec-label">ARCHITECTURE LAYERS — click any layer to expand</div>
+  <div class="stack" id="stack">
+
+    <!-- LAYER 1: INTERFACE -->
+    <div class="layer" style="--layer-color:#4a8fff;--layer-bg:rgba(74,143,255,0.08)" onclick="toggle(this)">
+      <div class="layer-header">
+        <span class="layer-num">01</span>
+        <div class="layer-icon">🖥</div>
+        <div class="layer-title">Interface Layer</div>
+        <div class="layer-desc">User-facing products — web, mobile, messaging</div>
+        <span class="layer-tag">USER-FACING</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="layer-body">
+        <div class="tools-grid">
+          <div class="tool-card">
+            <div class="tool-name" style="color:#4a8fff">Next.js / React</div>
+            <div class="tool-type">Web app framework</div>
+            <span class="tool-cost cost-free">OPEN SOURCE</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#4a8fff">WhatsApp API (Meta)</div>
+            <div class="tool-type">Messaging — Africa-first channel</div>
+            <span class="tool-cost cost-freemium">FREEMIUM</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#4a8fff">Expo (React Native)</div>
+            <div class="tool-type">Cross-platform mobile</div>
+            <span class="tool-cost cost-free">OPEN SOURCE</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#4a8fff">Streamlit / Gradio</div>
+            <div class="tool-type">Rapid AI demo UIs</div>
+            <span class="tool-cost cost-free">OPEN SOURCE</span>
+          </div>
+        </div>
+        <div class="layer-note"><strong>Africa Play:</strong> WhatsApp is the #1 engagement channel across Morocco and Francophone Africa. Build your primary UX there before investing in native apps. WhatsApp Business API costs ~$0.005/conversation — effectively free at community scale.</div>
+      </div>
+    </div>
+
+    <!-- LAYER 2: ROUTER -->
+    <div class="layer" style="--layer-color:#e8a020;--layer-bg:rgba(232,160,32,0.08)" onclick="toggle(this)">
+      <div class="layer-header">
+        <span class="layer-num">02</span>
+        <div class="layer-icon">⚡</div>
+        <div class="layer-title">AI Router / Proxy</div>
+        <div class="layer-desc">The brain — routes requests to cheapest/fastest model</div>
+        <span class="layer-tag">CORE ENGINE</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="layer-body">
+        <div class="tools-grid">
+          <div class="tool-card">
+            <div class="tool-name" style="color:#e8a020">LiteLLM</div>
+            <div class="tool-type">100+ model proxy, cost routing, fallbacks</div>
+            <span class="tool-cost cost-free">OPEN SOURCE ⭐</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#e8a020">Portkey.ai</div>
+            <div class="tool-type">Managed router + observability</div>
+            <span class="tool-cost cost-freemium">FREEMIUM</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#e8a020">OpenRouter</div>
+            <div class="tool-type">Unified API for 60+ models</div>
+            <span class="tool-cost cost-paid">PAY-PER-USE</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#e8a020">Martian (router)</div>
+            <div class="tool-type">Auto-selects cheapest model per task</div>
+            <span class="tool-cost cost-paid">PAY-PER-USE</span>
+          </div>
+        </div>
+        <div class="layer-note"><strong>This is your most important layer.</strong> LiteLLM lets you write one line of code and switch between GPT-4o, Claude 3.5, Gemini 2.0, or Mistral instantly. Set fallback rules: if OpenAI is slow → route to Claude. If both expensive → fallback to Mistral 7B. Your users never know. Your costs drop 40–70%.</div>
+      </div>
+    </div>
+
+    <!-- LAYER 3: MODELS -->
+    <div class="layer" style="--layer-color:#1db887;--layer-bg:rgba(29,184,135,0.08)" onclick="toggle(this)">
+      <div class="layer-header">
+        <span class="layer-num">03</span>
+        <div class="layer-icon">🧠</div>
+        <div class="layer-title">Model Layer</div>
+        <div class="layer-desc">Commercial + open-source LLMs — never bet on one</div>
+        <span class="layer-tag">MULTI-MODEL</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="layer-body">
+        <div class="tools-grid">
+          <div class="tool-card">
+            <div class="tool-name" style="color:#1db887">Claude (Anthropic)</div>
+            <div class="tool-type">Reasoning, long context, safety</div>
+            <span class="tool-cost cost-paid">API</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#1db887">GPT-4o / GPT-5</div>
+            <div class="tool-type">General-purpose, multimodal</div>
+            <span class="tool-cost cost-paid">API</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#1db887">Gemini 2.0 Flash</div>
+            <div class="tool-type">Cheap, fast, 1M context window</div>
+            <span class="tool-cost cost-freemium">FREE TIER ⭐</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#1db887">Llama 3.3 70B</div>
+            <div class="tool-type">Best open-source, self-hostable</div>
+            <span class="tool-cost cost-free">OPEN SOURCE</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#1db887">Mistral 7B / Mixtral</div>
+            <div class="tool-type">Lightweight, French language support</div>
+            <span class="tool-cost cost-free">OPEN SOURCE ⭐</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#1db887">Groq (inference)</div>
+            <div class="tool-type">Fastest inference for open models</div>
+            <span class="tool-cost cost-freemium">FREE TIER</span>
+          </div>
+        </div>
+        <div class="layer-note"><strong>Morocco/Francophone Africa Edge:</strong> Mistral is French-company-built and performs significantly better on French and Arabic prompts than US models. For Darija (Moroccan Arabic), fine-tune Llama 3.3 on local datasets. Start with commercial APIs for quality, migrate to self-hosted as volume scales.</div>
+      </div>
+    </div>
+
+    <!-- LAYER 4: AGENTS -->
+    <div class="layer" style="--layer-color:#8b6fff;--layer-bg:rgba(139,111,255,0.08)" onclick="toggle(this)">
+      <div class="layer-header">
+        <span class="layer-num">04</span>
+        <div class="layer-icon">🤖</div>
+        <div class="layer-title">Agent Framework</div>
+        <div class="layer-desc">Autonomous workflows, multi-step reasoning, tool use</div>
+        <span class="layer-tag">AGENTIC</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="layer-body">
+        <div class="tools-grid">
+          <div class="tool-card">
+            <div class="tool-name" style="color:#8b6fff">LangGraph</div>
+            <div class="tool-type">Stateful multi-agent orchestration</div>
+            <span class="tool-cost cost-free">OPEN SOURCE ⭐</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#8b6fff">CrewAI</div>
+            <div class="tool-type">Role-based agent teams</div>
+            <span class="tool-cost cost-free">OPEN SOURCE</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#8b6fff">n8n</div>
+            <div class="tool-type">Low-code automation + AI nodes</div>
+            <span class="tool-cost cost-free">SELF-HOST FREE ⭐</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#8b6fff">AutoGen (MS)</div>
+            <div class="tool-type">Multi-agent conversation framework</div>
+            <span class="tool-cost cost-free">OPEN SOURCE</span>
+          </div>
+        </div>
+        <div class="layer-note"><strong>TOW Community Use Case:</strong> n8n self-hosted = zero-cost automation for content pipelines, lead nurturing, and community onboarding flows. CrewAI for multi-agent research workflows. LangGraph for complex stateful student/member journeys. Combine all three — different agents for different use cases.</div>
+      </div>
+    </div>
+
+    <!-- LAYER 5: MEMORY & RAG -->
+    <div class="layer" style="--layer-color:#e05c3a;--layer-bg:rgba(224,92,58,0.08)" onclick="toggle(this)">
+      <div class="layer-header">
+        <span class="layer-num">05</span>
+        <div class="layer-icon">🗄</div>
+        <div class="layer-title">Memory & RAG Layer</div>
+        <div class="layer-desc">Vector databases, context retrieval, long-term memory</div>
+        <span class="layer-tag">KNOWLEDGE</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="layer-body">
+        <div class="tools-grid">
+          <div class="tool-card">
+            <div class="tool-name" style="color:#e05c3a">Chroma DB</div>
+            <div class="tool-type">Local vector store, zero infra</div>
+            <span class="tool-cost cost-free">OPEN SOURCE ⭐</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#e05c3a">Qdrant</div>
+            <div class="tool-type">Production vector DB, self-hostable</div>
+            <span class="tool-cost cost-free">OPEN SOURCE</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#e05c3a">Supabase pgvector</div>
+            <div class="tool-type">Postgres + vectors, one DB</div>
+            <span class="tool-cost cost-freemium">FREE TIER ⭐</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#e05c3a">Mem0</div>
+            <div class="tool-type">Persistent user memory layer</div>
+            <span class="tool-cost cost-freemium">FREEMIUM</span>
+          </div>
+        </div>
+        <div class="layer-note"><strong>Start here:</strong> Supabase free tier gives you Postgres + pgvector + auth + storage in one. Enough for your first 10K community members. RAG your entire course library, community knowledge base, and member profiles. When you hit limits, migrate vectors to Qdrant without touching the rest of the stack.</div>
+      </div>
+    </div>
+
+    <!-- LAYER 6: OPS & MONITORING -->
+    <div class="layer" style="--layer-color:#1db887;--layer-bg:rgba(29,184,135,0.08)" onclick="toggle(this)">
+      <div class="layer-header">
+        <span class="layer-num">06</span>
+        <div class="layer-icon">📊</div>
+        <div class="layer-title">Observability & Cost Control</div>
+        <div class="layer-desc">Track every token, every dollar, every failure</div>
+        <span class="layer-tag">OPS</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="layer-body">
+        <div class="tools-grid">
+          <div class="tool-card">
+            <div class="tool-name" style="color:#1db887">Helicone</div>
+            <div class="tool-type">AI cost tracking + proxy logging</div>
+            <span class="tool-cost cost-freemium">FREE TIER ⭐</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#1db887">LangSmith</div>
+            <div class="tool-type">LLM tracing + evals (LangChain)</div>
+            <span class="tool-cost cost-freemium">FREE TIER</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#1db887">Langfuse</div>
+            <div class="tool-type">Open-source LLM observability</div>
+            <span class="tool-cost cost-free">SELF-HOST FREE ⭐</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#1db887">Grafana</div>
+            <div class="tool-type">Custom dashboards + alerts</div>
+            <span class="tool-cost cost-free">OPEN SOURCE</span>
+          </div>
+        </div>
+        <div class="layer-note"><strong>Non-negotiable from day 1:</strong> You cannot optimize what you don't measure. Helicone sits between your app and the LLM APIs — zero code change, full cost visibility. Set budget alerts at $5, $20, $50 increments. A runaway agent can burn $500 in minutes without monitoring. Langfuse self-hosted = $0 for enterprise-grade traces.</div>
+      </div>
+    </div>
+
+    <!-- LAYER 7: CLOUD INFRA -->
+    <div class="layer" style="--layer-color:#4a8fff;--layer-bg:rgba(74,143,255,0.08)" onclick="toggle(this)">
+      <div class="layer-header">
+        <span class="layer-num">07</span>
+        <div class="layer-icon">☁</div>
+        <div class="layer-title">Cloud Infrastructure</div>
+        <div class="layer-desc">Multi-cloud compute — no single point of failure</div>
+        <span class="layer-tag">INFRA</span>
+        <span class="chevron">▼</span>
+      </div>
+      <div class="layer-body">
+        <div class="tools-grid">
+          <div class="tool-card">
+            <div class="tool-name" style="color:#4a8fff">Vercel / Railway</div>
+            <div class="tool-type">Frontend + backend hosting, auto-scale</div>
+            <span class="tool-cost cost-freemium">FREE TIER ⭐</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#4a8fff">AWS Bedrock</div>
+            <div class="tool-type">Managed AI + up to $350K credits</div>
+            <span class="tool-cost cost-paid">CREDITS AVAIL.</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#4a8fff">Google Cloud Run</div>
+            <div class="tool-type">Serverless containers, $300 credit</div>
+            <span class="tool-cost cost-freemium">FREE TIER ⭐</span>
+          </div>
+          <div class="tool-card">
+            <div class="tool-name" style="color:#4a8fff">Cloudflare Workers</div>
+            <div class="tool-type">Edge AI, 100K req/day free</div>
+            <span class="tool-cost cost-free">FREE TIER ⭐</span>
+          </div>
+        </div>
+        <div class="layer-note"><strong>Credit Strategy:</strong> Apply simultaneously — AWS Activate ($100K), Google for Startups ($350K), Azure for Startups ($150K), Cloudflare ($0 forever free tier). Run your prod stack on Google Cloud Run (cheapest serverless), your AI inference via Bedrock (with credits), and edge caching via Cloudflare Workers. Total infra cost months 1–6: near zero.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FLOW DIAGRAM -->
+  <div class="flow-section">
+    <div class="sec-label">REQUEST FLOW — how a user message travels your stack</div>
+    <div class="flow-diagram">
+      <div class="flow-row">
+        <span class="flow-label" style="color:var(--muted);font-size:9px">USER</span>
+        <span class="flow-box" style="color:#4a8fff;border-color:rgba(74,143,255,0.3);background:rgba(74,143,255,0.08)">WhatsApp / Web</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-box" style="color:#e8a020;border-color:rgba(232,160,32,0.3);background:rgba(232,160,32,0.08)">LiteLLM Router</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-box" style="color:#e05c3a;border-color:rgba(224,92,58,0.3);background:rgba(224,92,58,0.08)">RAG Retrieval</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-box" style="color:#8b6fff;border-color:rgba(139,111,255,0.3);background:rgba(139,111,255,0.08)">Agent</span>
+      </div>
+      <div class="flow-row" style="margin-top:4px">
+        <span class="flow-label" style="color:var(--muted);font-size:9px">MODEL</span>
+        <span class="flow-box" style="color:#1db887;border-color:rgba(29,184,135,0.3);background:rgba(29,184,135,0.08)">Claude / GPT / Gemini / Llama</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-box" style="color:#1db887;border-color:rgba(29,184,135,0.3);background:rgba(29,184,135,0.08)">Helicone Log</span>
+        <span class="flow-arrow">→</span>
+        <span class="flow-box" style="color:#4a8fff;border-color:rgba(74,143,255,0.3);background:rgba(74,143,255,0.08)">Response → User</span>
+      </div>
+      <div style="margin-top:1rem;font-size:10px;color:var(--muted)">
+        ⚡ Automatic fallback: if primary model fails or exceeds latency threshold → router switches to next model in chain. User never notices.
+      </div>
+    </div>
+  </div>
+
+  <!-- COST TABLE -->
+  <div class="cost-section">
+    <div class="sec-label">MONTHLY COST ESTIMATE BY STAGE</div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden">
+      <table class="cost-table">
+        <thead>
+          <tr>
+            <th>STAGE</th>
+            <th>USERS</th>
+            <th>MONTHLY COST</th>
+            <th>KEY TOOLS</th>
+            <th>CLOUD SPEND</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span style="color:var(--teal);font-weight:700">Bootstrap</span></td>
+            <td style="color:var(--muted)">0 – 500</td>
+            <td style="color:var(--teal);font-weight:700">$0 – $30</td>
+            <td style="color:var(--muted)">Free tiers + Groq + Supabase</td>
+            <td style="color:var(--muted)">Credits cover all</td>
+          </tr>
+          <tr>
+            <td><span style="color:var(--amber);font-weight:700">Growth</span></td>
+            <td style="color:var(--muted)">500 – 5K</td>
+            <td style="color:var(--amber);font-weight:700">$50 – $300</td>
+            <td style="color:var(--muted)">LiteLLM + Gemini Flash + Railway</td>
+            <td style="color:var(--muted)">AWS credits depleting</td>
+          </tr>
+          <tr>
+            <td><span style="color:var(--blue);font-weight:700">Scale</span></td>
+            <td style="color:var(--muted)">5K – 50K</td>
+            <td style="color:var(--blue);font-weight:700">$300 – $2K</td>
+            <td style="color:var(--muted)">Self-hosted Llama + Qdrant</td>
+            <td style="color:var(--muted)">GCP / AWS mix</td>
+          </tr>
+          <tr>
+            <td><span style="color:var(--coral);font-weight:700">Enterprise</span></td>
+            <td style="color:var(--muted)">50K+</td>
+            <td style="color:var(--coral);font-weight:700">$2K – $15K</td>
+            <td style="color:var(--muted)">Fine-tuned Llama + dedicated GPU</td>
+            <td style="color:var(--muted)">Negotiate committed use</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- AFRICA CALLOUT -->
+  <div class="africa-box">
+    <div class="africa-title">The One Way Community — Africa Advantages</div>
+    <div class="africa-grid">
+      <div class="africa-item">
+        <div class="africa-item-title">🌍 Language Edge</div>
+        <div class="africa-item-body">Mistral + French corpus = superior Francophone Africa outputs. Fine-tune on Darija for Morocco-specific products no US startup can replicate.</div>
+      </div>
+      <div class="africa-item">
+        <div class="africa-item-title">☀ Solar AI Infra</div>
+        <div class="africa-item-body">Morocco's renewable energy (52% target by 2030) = lowest-carbon AI compute in MENA. A genuine ESG narrative for European enterprise clients.</div>
+      </div>
+      <div class="africa-item">
+        <div class="africa-item-title">📱 WhatsApp-First</div>
+        <div class="africa-item-body">Skip the app store. Deploy AI products directly via WhatsApp Business API. 90%+ smartphone penetration via messaging apps across Africa.</div>
+      </div>
+      <div class="africa-item">
+        <div class="africa-item-title">🏦 DFI Funding</div>
+        <div class="africa-item-body">AfDB, IFC, and Proparco actively fund "sovereign AI infrastructure" in Africa. Multi-cloud + open-source stack = perfect compliance for development finance.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-brand">Built for <span>The One Way Community</span> · Morocco 🇲🇦 → Africa 🌍 → World 🌐</div>
+    <button class="copy-btn" onclick="copyStack()">Export Stack List ↗</button>
+  </div>
+
+</div>
+
+<script>
+function toggle(el) {
+  const wasActive = el.classList.contains('active');
+  document.querySelectorAll('.layer').forEach(l => l.classList.remove('active'));
+  if (!wasActive) el.classList.add('active');
+}
+
+function copyStack() {
+  const stack = `THE ONE WAY COMMUNITY — AI STACK v1.0
+=========================================
+01. INTERFACE: Next.js, WhatsApp Business API, Expo, Streamlit
+02. AI ROUTER: LiteLLM ⭐, Portkey, OpenRouter
+03. MODELS: Claude, GPT-4o, Gemini Flash (free), Llama 3.3, Mistral 7B
+04. AGENTS: LangGraph, CrewAI, n8n (self-hosted) ⭐
+05. MEMORY/RAG: Supabase pgvector ⭐, Chroma DB, Qdrant, Mem0
+06. OBSERVABILITY: Helicone, Langfuse (self-hosted) ⭐, Grafana
+07. CLOUD: Vercel/Railway, AWS Bedrock, Google Cloud Run ⭐, Cloudflare Workers
+
+CREDITS TO APPLY: AWS Activate ($100K) + Google for Startups ($350K) + Azure ($150K)
+KEY PRINCIPLE: One LiteLLM config. Any model. Any cloud. Zero lock-in.`;
+
+  navigator.clipboard.writeText(stack).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'Copied ✓';
+    setTimeout(() => btn.textContent = 'Export Stack List ↗', 2000);
+  });
+}
+
+// Auto-open first layer
+document.querySelector('.layer').classList.add('active');
+</script>
+</body>
+</html>
